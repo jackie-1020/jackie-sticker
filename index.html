@@ -16276,20 +16276,6 @@ window.StickerCooperative319={run(job,signal,progress){return consume(process315
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     const width = canvas.width, height = canvas.height;
     const data = ctx.getImageData(0, 0, width, height).data;
-    // v3.19.11：若畫布外緣超過 70% 已透明（本身即已去背透明圖），不可沿人物外接框採樣，避免誤把黑髮／黑衣當背景挖破。
-    let borderTotal = 0, borderTransparent = 0;
-    const borderStep = Math.max(1, Math.floor(Math.min(width, height) / 64));
-    for (let x = 0; x < width; x += borderStep) {
-      borderTotal += 2;
-      if (data[x * 4 + 3] < 128) borderTransparent++;
-      if (data[((height - 1) * width + x) * 4 + 3] < 128) borderTransparent++;
-    }
-    for (let y = 0; y < height; y += borderStep) {
-      borderTotal += 2;
-      if (data[(y * width) * 4 + 3] < 128) borderTransparent++;
-      if (data[(y * width + width - 1) * 4 + 3] < 128) borderTransparent++;
-    }
-    if (borderTotal > 0 && borderTransparent / borderTotal > 0.7) return [];
     const bounds = opaqueBoundsV(data, width, height);
     if (!bounds) return [];
     const buckets = new Map();
